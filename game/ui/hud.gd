@@ -15,7 +15,8 @@ signal tray_part_drag_started(part_type: String, global_pos: Vector2)
 signal tray_part_drag_ended(global_pos: Vector2)
 
 const TOP_BAR_H: float = 58.0
-const BOTTOM_TRAY_H: float = 122.0
+const BOTTOM_TRAY_LANDSCAPE_H: float = 122.0
+const BOTTOM_TRAY_PORTRAIT_H: float = 188.0
 
 var top_bar: PanelContainer = null
 var bottom_bar: PanelContainer = null
@@ -37,6 +38,11 @@ var _progress_bar: ProgressBar = null
 var _time_label: Label = null
 var _build_controls: Control = null
 var _run_controls: Control = null
+var _tray_outer: BoxContainer = null
+var _tray_sep: Control = null
+var _tray_scroll: ScrollContainer = null
+var _actions_box: HBoxContainer = null
+var _is_portrait: bool = false
 
 var _part_buttons: Dictionary = {}
 var _part_counts: Dictionary = {}
@@ -58,6 +64,7 @@ func setup(p_edit_ctrl: EditController, level: LevelData) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	z_index = 50
 
 	_build_top_bar(level)
 	_build_bottom_tray()
@@ -65,6 +72,27 @@ func setup(p_edit_ctrl: EditController, level: LevelData) -> void:
 	_build_debug_panel()
 	set_run_mode(false, false)
 	refresh_edit_state()
+
+
+func current_bottom_tray_height() -> float:
+	return BOTTOM_TRAY_PORTRAIT_H if _is_portrait else BOTTOM_TRAY_LANDSCAPE_H
+
+
+func update_responsive_layout(vp_size: Vector2) -> void:
+	var portrait: bool = vp_size.x < 920.0
+	_is_portrait = portrait
+	if bottom_bar != null:
+		bottom_bar.offset_top = -current_bottom_tray_height()
+	if _tray_outer != null:
+		_tray_outer.vertical = portrait
+	if _tray_sep != null:
+		_tray_sep.visible = not portrait
+	if _task_label != null:
+		_task_label.visible = vp_size.x >= 820.0
+	if _actions_box != null:
+		_actions_box.alignment = (
+			BoxContainer.ALIGNMENT_CENTER if portrait else BoxContainer.ALIGNMENT_END
+		)
 
 
 func _build_top_bar(level: LevelData) -> void:
@@ -150,32 +178,33 @@ func _build_bottom_tray() -> void:
 	bottom_bar.anchor_right = 1.0
 	bottom_bar.anchor_top = 1.0
 	bottom_bar.anchor_bottom = 1.0
-	bottom_bar.offset_top = -BOTTOM_TRAY_H
+	bottom_bar.offset_top = -BOTTOM_TRAY_LANDSCAPE_H
 	add_child(bottom_bar)
 
-	var outer := HBoxContainer.new()
-	outer.add_theme_constant_override("separation", 10)
-	bottom_bar.add_child(outer)
+	_tray_outer = BoxContainer.new()
+	_tray_outer.add_theme_constant_override("separation", 8)
+	bottom_bar.add_child(_tray_outer)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	outer.add_child(scroll)
+	_tray_scroll = ScrollContainer.new()
+	_tray_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tray_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tray_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tray_outer.add_child(_tray_scroll)
 
 	var parts_box := HBoxContainer.new()
 	parts_box.add_theme_constant_override("separation", 8)
-	scroll.add_child(parts_box)
+	_tray_scroll.add_child(parts_box)
 
 	for ptype: String in PartDefs.PART_TYPES:
 		var slot := _create_tray_slot(ptype)
 		parts_box.add_child(slot)
 
-	var sep := VSeparator.new()
-	outer.add_child(sep)
+	_tray_sep = VSeparator.new()
+	_tray_outer.add_child(_tray_sep)
 
-	var actions_box := HBoxContainer.new()
-	actions_box.add_theme_constant_override("separation", 6)
-	outer.add_child(actions_box)
+	_actions_box = HBoxContainer.new()
+	_actions_box.add_theme_constant_override("separation", 6)
+	_tray_outer.add_child(_actions_box)
 
 	_rot_ccw_btn = _make_action_btn(
 		"tray_rotate_ccw", func() -> void: _edit_ctrl.rotate_selected(-1)
@@ -186,7 +215,7 @@ func _build_bottom_tray() -> void:
 	_del_btn = _make_action_btn("tray_delete", func() -> void: _edit_ctrl.delete_selected())
 
 	for btn: Button in [_rot_ccw_btn, _rot_cw_btn, _flip_btn, _move_btn, _del_btn]:
-		actions_box.add_child(btn)
+		_actions_box.add_child(btn)
 
 
 func _create_tray_slot(ptype: String) -> Button:
@@ -362,6 +391,7 @@ func show_result_overlay(
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	backdrop.color = Color(0.03, 0.03, 0.03, 0.65)
 	backdrop.process_mode = Node.PROCESS_MODE_ALWAYS
+	backdrop.z_index = 60
 	add_child(backdrop)
 	result_overlay = backdrop
 
@@ -461,9 +491,7 @@ class _PartIcon:
 		var scale_f: float = 0.25 if (part_type == "ramp" or part_type == "seesaw") else 1.0
 		if part_type == "seesaw":
 			c.y -= 6.0
-		draw_set_transform(c, 0.0, Vector2(scale_f, scale_f))
-		PartDrawer.draw_part_at_origin(self, part_type, false, 0, 1.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		PartDrawer.draw_part_transformed(self, part_type, c, 0.0, scale_f, false, 0, 1.0)
 
 
 class _TrayButton:

@@ -55,9 +55,7 @@ func _draw() -> void:
 			if ptype == "marble":
 				marble_idx += 1
 
-			draw_set_transform(pos, rot_rad, Vector2.ONE)
-			PartDrawer.draw_part_at_origin(self, ptype, flip, idx, 1.0)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			PartDrawer.draw_part_transformed(self, ptype, pos, rot_rad, 1.0, flip, idx, 1.0)
 
 			if str(part.get("id", "")) == selected_id:
 				_draw_selection_ring(part)
@@ -78,9 +76,7 @@ func _draw_hint_ghost(hg: Dictionary) -> void:
 	if ptype == "ramp":
 		rot_rad = deg_to_rad(PartDefs.effective_rot_deg(hg))
 	var tint := Color(1.0, 0.85, 0.35, 1.0)
-	draw_set_transform(pos, rot_rad, Vector2.ONE)
-	PartDrawer.draw_part_at_origin(self, ptype, flip, 0, 0.35, tint)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	PartDrawer.draw_part_transformed(self, ptype, pos, rot_rad, 1.0, flip, 0, 0.35, tint)
 	PartDrawer.draw_part_anchors(self, hg)
 
 
@@ -108,9 +104,7 @@ func _draw_ghost(part: Dictionary, legal: bool, reason_key: String) -> void:
 	if ptype == "ramp":
 		rot_rad = deg_to_rad(PartDefs.effective_rot_deg(part))
 	var tint := Color(0.45, 0.95, 0.55, 1.0) if legal else Color(0.98, 0.38, 0.35, 1.0)
-	draw_set_transform(pos, rot_rad, Vector2.ONE)
-	PartDrawer.draw_part_at_origin(self, ptype, flip, 0, 0.62, tint)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	PartDrawer.draw_part_transformed(self, ptype, pos, rot_rad, 1.0, flip, 0, 0.62, tint)
 	PartDrawer.draw_part_anchors(self, part)
 
 	if not legal and not reason_key.is_empty():

@@ -371,7 +371,9 @@ class _PartVisual:
 	func _draw() -> void:
 		match part_type:
 			"marble", "steel_ball", "spool", "ramp":
-				PartDrawer.draw_part_at_origin(self, part_type, flip, marble_idx, 1.0)
+				PartDrawer.draw_part_transformed(
+					self, part_type, Vector2.ZERO, 0.0, 1.0, flip, marble_idx, 1.0
+				)
 			"seesaw_stand":
 				PartDrawer.draw_seesaw_stand(self, 1.0)
 			"seesaw_plank":

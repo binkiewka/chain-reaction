@@ -217,6 +217,22 @@ static func draw_part_at_origin(
 	alpha: float = 1.0,
 	tint: Color = Color.WHITE,
 ) -> void:
+	draw_part_transformed(canvas, part_type, Vector2.ZERO, 0.0, 1.0, flip, marble_idx, alpha, tint)
+
+
+static func draw_part_transformed(
+	canvas: CanvasItem,
+	part_type: String,
+	pos: Vector2,
+	rot_rad: float = 0.0,
+	scale_f: float = 1.0,
+	flip: bool = false,
+	marble_idx: int = 0,
+	alpha: float = 1.0,
+	tint: Color = Color.WHITE,
+) -> void:
+	var base_xf := Transform2D(rot_rad, pos).scaled_local(Vector2(scale_f, scale_f))
+	canvas.draw_set_transform_matrix(base_xf)
 	match part_type:
 		"marble":
 			draw_marble(canvas, PartDefs.MARBLE_RADIUS, marble_idx, alpha, tint)
@@ -229,9 +245,9 @@ static func draw_part_at_origin(
 		"seesaw":
 			draw_seesaw_stand(canvas, alpha, tint)
 			var angle: float = PartDefs.seesaw_initial_angle_rad(flip)
-			canvas.draw_set_transform(Vector2.ZERO, angle, Vector2.ONE)
+			canvas.draw_set_transform_matrix(base_xf * Transform2D(angle, Vector2.ZERO))
 			draw_seesaw_plank(canvas, flip, alpha, tint)
-			canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 static func draw_marble(

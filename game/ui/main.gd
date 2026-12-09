@@ -10,6 +10,8 @@ var _level: LevelData = null
 var _board_clip: Control = null
 var _board_root: Node2D = null
 var _board_view: BoardView = null
+var _sim_viewport: SubViewport = null
+var _sim_display: TextureRect = null
 var _edit_ctrl: EditController = null
 var _hud: WorkbenchHud = null
 
@@ -124,6 +126,8 @@ func _clear_screen() -> void:
 	_free_run_world()
 	_board_root = null
 	_board_view = null
+	_sim_viewport = null
+	_sim_display = null
 	_edit_ctrl = null
 	get_tree().paused = false
 
@@ -157,6 +161,7 @@ func _open_settings() -> void:
 	if _settings_modal != null:
 		return
 	_settings_modal = WorkbenchScreens.create_settings_modal(_close_settings)
+	_settings_modal.z_index = 100
 	add_child(_settings_modal)
 
 
@@ -192,6 +197,13 @@ func _start_doorbell(load_draft: bool = true) -> void:
 
 	_board_view = BoardView.new()
 	_board_root.add_child(_board_view)
+
+	_sim_display = TextureRect.new()
+	_sim_display.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sim_display.stretch_mode = TextureRect.STRETCH_SCALE
+	_sim_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sim_display.visible = false
+	_board_clip.add_child(_sim_display)
 
 	_edit_ctrl = EditController.new()
 	_edit_ctrl.setup(_level, _board_view)
@@ -232,11 +244,12 @@ func _start_doorbell(load_draft: bool = true) -> void:
 
 
 func _layout_board() -> void:
-	if _board_root == null or _level == null:
+	if _board_root == null or _level == null or _hud == null:
 		return
 	var vp: Vector2 = get_viewport_rect().size
+	_hud.update_responsive_layout(vp)
 	var top_h: float = WorkbenchHud.TOP_BAR_H
-	var bot_h: float = WorkbenchHud.BOTTOM_TRAY_H
+	var bot_h: float = _hud.current_bottom_tray_height()
 	var avail_w: float = maxf(100.0, vp.x)
 	var avail_h: float = maxf(100.0, vp.y - top_h - bot_h)
 	var scale_f: float = minf(avail_w / _level.board_size.x, avail_h / _level.board_size.y)
@@ -244,6 +257,9 @@ func _layout_board() -> void:
 	var origin := Vector2((avail_w - board_px.x) * 0.5, top_h + (avail_h - board_px.y) * 0.5)
 	_board_root.position = origin
 	_board_root.scale = Vector2(scale_f, scale_f)
+	if _sim_display != null:
+		_sim_display.position = origin
+		_sim_display.size = board_px
 
 
 func _screen_to_board(global_pos: Vector2) -> Vector2:
@@ -374,8 +390,21 @@ func _start_run() -> void:
 	_run_snapshot = _edit_ctrl.layout.duplicate_layout()
 	_board_view.is_running_mode = true
 	_board_view.visible = false
+	if _sim_display != null:
+		_sim_display.visible = true
 	_hud.clear_result_overlay()
 	_spawn_run_world()
+
+
+func _create_sim_viewport() -> SubViewport:
+	var sv := SubViewport.new()
+	sv.size = Vector2i(int(_level.board_size.x), int(_level.board_size.y))
+	sv.disable_3d = true
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	sv.process_mode = Node.PROCESS_MODE_ALWAYS
+	_board_clip.add_child(sv)
+	PhysicsServer2D.space_set_active(sv.find_world_2d().space, true)
+	return sv
 
 
 func _spawn_run_world() -> void:
@@ -389,10 +418,13 @@ func _spawn_run_world() -> void:
 	if _screen != Screen.GAME or _sim_state != SimState.RUNNING:
 		return
 
+	_sim_viewport = _create_sim_viewport()
+	if _sim_display != null:
+		_sim_display.texture = _sim_viewport.get_texture()
 	_run_world = RunWorld.new()
 	_run_world.reduced_motion = Settings.reduced_motion
 	_run_world.debug_draw_enabled = _hud.debug_panel.visible
-	_board_root.add_child(_run_world)
+	_sim_viewport.add_child(_run_world)
 	_run_world.build(_level, _run_snapshot)
 
 	_goal_monitor = GoalMonitor.new()
@@ -409,6 +441,11 @@ func _free_run_world() -> void:
 	if _run_world != null:
 		_run_world.queue_free()
 		_run_world = null
+	if _sim_display != null:
+		_sim_display.texture = null
+	if _sim_viewport != null:
+		_sim_viewport.queue_free()
+		_sim_viewport = null
 
 
 func _restart_run() -> void:
@@ -436,6 +473,8 @@ func _back_to_build() -> void:
 	_board_view.is_running_mode = false
 	_board_view.visible = true
 	_board_view.queue_redraw()
+	if _sim_display != null:
+		_sim_display.visible = false
 	_hud.set_run_mode(false, false)
 	_hud.refresh_edit_state()
 
@@ -518,16 +557,15 @@ func _run_determinism_check() -> void:
 	if _sim_state != SimState.BUILD:
 		_back_to_build()
 	_edit_ctrl.enabled = false
-	var prev_scale: float = Engine.time_scale
-	Engine.time_scale = 4.0
 
 	var results: Array[String] = []
 	var hashes: Array[String] = []
 	for i: int in range(20):
 		await get_tree().process_frame
+		var sv: SubViewport = _create_sim_viewport()
 		var w := RunWorld.new()
 		w.reduced_motion = true
-		_board_root.add_child(w)
+		sv.add_child(w)
 		w.build(_level, snap)
 		var m := GoalMonitor.new()
 		m.setup(_level, w.bell_button)
@@ -548,10 +586,10 @@ func _run_determinism_check() -> void:
 		results.append(("✓%d" if done_info["ok"] else "✗%d") % int(done_info["tick"]))
 		hashes.append(w.compute_state_hash())
 		w.queue_free()
+		sv.queue_free()
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 
-	Engine.time_scale = prev_scale
 	_edit_ctrl.enabled = true
 	_det_running = false
 	var all_same: bool = true
@@ -604,11 +642,11 @@ func _run_capture_mode(args: PackedStringArray) -> void:
 		return
 
 	if mode == "success":
-		Engine.time_scale = 8.0
 		_start_run()
-		while _sim_state == SimState.RUNNING:
+		var frames: int = 0
+		while _sim_state == SimState.RUNNING and frames < 2400:
 			await get_tree().process_frame
-		Engine.time_scale = 1.0
+			frames += 1
 		for _i: int in range(6):
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png(out_path)
