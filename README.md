@@ -18,12 +18,12 @@ This repository delivers **Milestone A (Greybox)** of the [Workbench PRD](Workbe
 ```bash
 docker compose up --build -d
 ```
-The app listens on `http://localhost:8080` by default (override with `WORKBENCH_PORT=8088 docker compose up -d`).
+The app listens on `http://localhost:8080` by default. If port `8080` is already in use on your host, override with `WORKBENCH_PORT` (for example `WORKBENCH_PORT=8088 docker compose up --build -d`, serving at `http://localhost:8088`).
 
-Verify health and version:
+Verify health and version (adjust port if overridden):
 ```bash
-curl -fsS http://localhost:8080/healthz
-curl -fsS http://localhost:8080/version.json
+curl -fsS http://localhost:8088/healthz
+curl -fsS http://localhost:8088/version.json
 ```
 
 ### Extract the static web build without running nginx
