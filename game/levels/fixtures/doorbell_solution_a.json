@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "level_id": "doorbell",
+  "level_version": 1,
+  "expect": {"success": true},
+  "note": "Reference solution A: marble down ramp p1 tips seesaw p3 (releasing spool p4 across the plank) and continues down ramp p5 to press the bell button.",
+  "hint": "Drop the marble down a ramp onto the raised end of the seesaw to tip it and send parts down the final ramp.",
+  "parts": [
+    {"id": "p1", "order": 1, "type": "ramp", "x": 400.0, "y": 210.0, "rot": 22.0, "flip": false},
+    {"id": "p2", "order": 2, "type": "marble", "x": 310.0, "y": 155.0, "rot": 0.0, "flip": false},
+    {"id": "p3", "order": 3, "type": "seesaw", "x": 580.0, "y": 470.0, "rot": 0.0, "flip": false},
+    {"id": "p4", "order": 4, "type": "spool", "x": 490.0, "y": 465.0, "rot": 0.0, "flip": false},
+    {"id": "p5", "order": 5, "type": "ramp", "x": 790.0, "y": 595.0, "rot": 18.0, "flip": false}
+  ]
+}

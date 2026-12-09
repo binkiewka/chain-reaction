@@ -1,0 +1,6 @@
+game/.godot/
+build/
+.toolchain/
+*.tmp
+*.bak
+*.corrupt.json

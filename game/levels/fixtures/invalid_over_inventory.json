@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "level_id": "doorbell",
+  "level_version": 1,
+  "parts": [
+    {"id": "p1", "order": 1, "type": "ramp", "x": 200.0, "y": 150.0, "rot": 0.0, "flip": false},
+    {"id": "p2", "order": 2, "type": "ramp", "x": 200.0, "y": 250.0, "rot": 0.0, "flip": false},
+    {"id": "p3", "order": 3, "type": "ramp", "x": 200.0, "y": 350.0, "rot": 0.0, "flip": false},
+    {"id": "p4", "order": 4, "type": "ramp", "x": 200.0, "y": 450.0, "rot": 0.0, "flip": false}
+  ]
+}

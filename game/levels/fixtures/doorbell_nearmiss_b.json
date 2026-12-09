@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "level_id": "doorbell",
+  "level_version": 1,
+  "expect": {"success": false},
+  "note": "Near-miss B: final ramp is flipped and catches the ball, deflecting it left instead of toward the bell.",
+  "parts": [
+    {"id": "p1", "order": 1, "type": "ramp", "x": 260.0, "y": 220.0, "rot": 20.0, "flip": false},
+    {"id": "p2", "order": 2, "type": "steel_ball", "x": 175.0, "y": 168.0, "rot": 0.0, "flip": false},
+    {"id": "p3", "order": 3, "type": "ramp", "x": 490.0, "y": 380.0, "rot": 18.0, "flip": false},
+    {"id": "p4", "order": 4, "type": "ramp", "x": 720.0, "y": 480.0, "rot": 28.0, "flip": true}
+  ]
+}

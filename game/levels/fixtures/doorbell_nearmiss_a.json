@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "level_id": "doorbell",
+  "level_version": 1,
+  "expect": {"success": false},
+  "note": "Near-miss A: ramp angle is too shallow so the marble rolls too slowly and never reaches the seesaw.",
+  "parts": [
+    {"id": "p1", "order": 1, "type": "ramp", "x": 400.0, "y": 210.0, "rot": 1.0, "flip": false},
+    {"id": "p2", "order": 2, "type": "marble", "x": 310.0, "y": 190.0, "rot": 0.0, "flip": false},
+    {"id": "p3", "order": 3, "type": "seesaw", "x": 580.0, "y": 470.0, "rot": 0.0, "flip": false},
+    {"id": "p4", "order": 4, "type": "spool", "x": 490.0, "y": 465.0, "rot": 0.0, "flip": false},
+    {"id": "p5", "order": 5, "type": "ramp", "x": 790.0, "y": 595.0, "rot": 18.0, "flip": false}
+  ]
+}

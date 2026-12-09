@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "level_id": "doorbell",
+  "level_version": 1,
+  "parts": [
+    {"id": "p1", "order": 1, "type": "marble", "x": 300.0, "y": 300.0, "rot": 0.0, "flip": false},
+    {"id": "p2", "order": 2, "type": "steel_ball", "x": 305.0, "y": 300.0, "rot": 0.0, "flip": false}
+  ]
+}

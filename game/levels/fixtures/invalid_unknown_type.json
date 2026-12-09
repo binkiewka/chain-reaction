@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "level_id": "doorbell",
+  "level_version": 1,
+  "parts": [
+    {"id": "p1", "order": 1, "type": "catapult", "x": 300.0, "y": 300.0, "rot": 0.0, "flip": false}
+  ]
+}

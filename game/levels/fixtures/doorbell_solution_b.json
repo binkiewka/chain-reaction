@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "level_id": "doorbell",
+  "level_version": 1,
+  "expect": {"success": true},
+  "note": "Reference solution B: steel ball down stacked ramps along floor into bell button.",
+  "hint": "Guide the heavy steel ball down stacked ramps so it builds speed along the floor into the bell.",
+  "parts": [
+    {"id": "p1", "order": 1, "type": "ramp", "x": 260.0, "y": 220.0, "rot": 20.0, "flip": false},
+    {"id": "p2", "order": 2, "type": "steel_ball", "x": 175.0, "y": 168.0, "rot": 0.0, "flip": false},
+    {"id": "p3", "order": 3, "type": "ramp", "x": 490.0, "y": 380.0, "rot": 18.0, "flip": false},
+    {"id": "p4", "order": 4, "type": "ramp", "x": 740.0, "y": 555.0, "rot": 16.0, "flip": false}
+  ]
+}
