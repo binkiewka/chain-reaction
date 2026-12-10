@@ -4,3 +4,23 @@ build/
 *.tmp
 *.bak
 *.corrupt.json
+
+# Local-only render revisions and editor backup files; keep the originals on disk.
+art/revisions/
+art/special-delivery/revisions/
+**/*.blend1
+
+# Operational receipts and verbose QA captures/logs may contain host details or raw runs.
+docs/deployment/
+docs/media/**/*.log
+docs/media/doorbell-desktop-qa-2026-12-09/
+docs/media/pre-contact-shadow/
+docs/media/backdrop-*-crop.png
+docs/media/backdrop-material-before-after.jpg
+docs/media/**/browser-authored-layout.json
+docs/media/contact-shadow-motion/*.txt
+docs/media/free-build/*.txt
+docs/media/free-build/static-packaging-qa.txt
+docs/media/free-build/focus-qa.txt
+docs/media/special-delivery/*.txt
+docs/media/spring-feedback-2026-12-10/*.txt
