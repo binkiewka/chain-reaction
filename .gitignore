@@ -24,3 +24,6 @@ docs/media/free-build/static-packaging-qa.txt
 docs/media/free-build/focus-qa.txt
 docs/media/special-delivery/*.txt
 docs/media/spring-feedback-2026-12-10/*.txt
+
+# Local QA checksum snapshots (not source manifests).
+docs/media/special-delivery/unchanged-doorbell-runtime-art.sha256
