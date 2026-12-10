@@ -188,8 +188,30 @@ func save_to_disk() -> bool:
 
 func save_draft(level_id: String, layout_dict: Dictionary) -> bool:
 	var drafts: Dictionary = _data["drafts"]
+	var had_previous: bool = drafts.has(level_id)
+	var previous: Variant = drafts.get(level_id, null)
 	drafts[level_id] = layout_dict.duplicate(true)
-	return save_to_disk()
+	if save_to_disk():
+		return true
+	if had_previous:
+		drafts[level_id] = previous
+	else:
+		drafts.erase(level_id)
+	return false
+
+
+func preserve_draft_copy(source_level_id: String, archive_level_id: String) -> bool:
+	var drafts: Dictionary = _data.get("drafts", {})
+	if not drafts.has(source_level_id) or drafts.has(archive_level_id):
+		return false
+	var original: Variant = drafts[source_level_id]
+	if not (original is Dictionary):
+		return false
+	drafts[archive_level_id] = (original as Dictionary).duplicate(true)
+	if save_to_disk():
+		return true
+	drafts.erase(archive_level_id)
+	return false
 
 
 func get_draft(level_id: String) -> Dictionary:

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "level_id": "special_delivery",
+  "level_version": 3,
+  "expect": {
+    "success": false
+  },
+  "note": "Near miss, not an alternate solution: a steeper first feeder and altered transfer incline reach the spring twice, but the launch trajectory still fails to settle in the receiver.",
+  "parts": [
+    {
+      "id": "p1",
+      "order": 1,
+      "type": "ramp",
+      "x": 420,
+      "y": 350,
+      "rot": 20,
+      "flip": false
+    },
+    {
+      "id": "p2",
+      "order": 2,
+      "type": "target_marble",
+      "mark": "delivery_target",
+      "x": 330,
+      "y": 250,
+      "rot": 0,
+      "flip": false
+    },
+    {
+      "id": "p3",
+      "order": 3,
+      "type": "ramp",
+      "x": 630,
+      "y": 430,
+      "rot": 12,
+      "flip": false
+    },
+    {
+      "id": "p4",
+      "order": 4,
+      "type": "spring_pad",
+      "x": 780,
+      "y": 490,
+      "rot": 15,
+      "flip": false
+    }
+  ]
+}

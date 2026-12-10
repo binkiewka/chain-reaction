@@ -1,7 +1,9 @@
 # PRD: Workbench — Chain Reaction
 
-**Status:** Build brief v1 · **Working title:** Workbench · **Platform:** Browser  
-**Audience:** Tom’s build agent  
+**Status:** Build brief v1 · **Working title:** Workbench · **Platform:** Browser
+**Audience:** Tom’s build agent
+
+> **Scope correction — 2026-12-09:** Current target is PC/desktop only, not mobile phones. Mobile layout, touch, phone-size readability, and mobile performance/QA gates below are historical requirements and are not current acceptance criteria. Preserve this note as a dated correction rather than rewriting the original brief.
 **Product in one line:** Build an absurd machine out of ordinary parts, press Run, and see whether it can do one simple job.
 
 ## 1. Product and scope

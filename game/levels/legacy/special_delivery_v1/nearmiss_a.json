@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "level_id": "special_delivery",
+  "level_version": 1,
+  "expect": {
+    "success": false
+  },
+  "note": "A plain unmarked glass marble is settled in the receiver; the target parcel remains outside.",
+  "parts": [
+    {
+      "id": "p1",
+      "order": 1,
+      "type": "marble",
+      "x": 970.0,
+      "y": 500.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p2",
+      "order": 2,
+      "type": "target_marble",
+      "mark": "delivery_target",
+      "x": 350.0,
+      "y": 300.0,
+      "rot": 0.0,
+      "flip": false
+    }
+  ]
+}

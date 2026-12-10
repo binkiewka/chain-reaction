@@ -1,91 +1,53 @@
-# Workbench — Chain Reaction (Milestone A Greybox)
+# Workbench — Chain Reaction
 
-Build an absurd contraption out of ordinary workshop parts, press **Run**, and ring the bell.
+A desktop-first physics puzzler about building small workshop contraptions, running them, and revising the layout. The current playable slice contains three puzzles and a local Free Build bench; it is an evolving prototype, not a claim of final PRD or visual acceptance.
 
-This repository delivers **Milestone A (Greybox)** of the [Workbench PRD](Workbench-Chain-Reaction-PRD.md):
-- **Puzzle:** `01 · Ring the Doorbell` (plus disabled "In the workshop · Coming soon" entries for future puzzles and Free Build).
-- **Five starter parts:** Glass Marble, Steel Ball, Straight Ramp, Seesaw, and Spool.
-- **Runtime:** Godot 4.7.2 (`gl_compatibility`, single-threaded WebAssembly export), served as static files via `nginxinc/nginx-unprivileged:1.27-alpine` in Docker.
+## Current puzzles
 
----
+1. **Ring the Doorbell** — route a moving part to the bell button.
+2. **Special Delivery** — move the marked parcel through the transfer/launch course and settle it in the receiver.
+3. **Polite Chain Reaction** — transfer motion through the course, tip the dominoes, and hit the end switch without spilling.
+4. **Free Build** — experiment with eight part types on a blank bench.
 
-## Quick Start (Docker)
+The project is desktop-only (scope correction dated 2026-12-09). Historical mobile requirements in the PRD remain as history, not current acceptance gates.
 
-### Prerequisites
-- Docker Engine & Docker Compose plugin (`docker compose version`)
+## Run locally
 
-### Run locally with Docker Compose
-```bash
-docker compose up --build -d
-```
-The app listens on `http://localhost:8080` by default. If port `8080` is already in use on your host, override with `WORKBENCH_PORT` (for example `WORKBENCH_PORT=8088 docker compose up --build -d`, serving at `http://localhost:8088`).
+Requires Godot 4.7.2 Standard and Docker Compose.
 
-Verify health and version (adjust port if overridden):
-```bash
-curl -fsS http://localhost:8088/healthz
-curl -fsS http://localhost:8088/version.json
-```
-
-### Extract the static web build without running nginx
-```bash
-docker build --target web-export --output type=local,dest=build/web .
-```
-
----
-
-## Local Development & Tests
-
-### Prerequisites
-- **Godot 4.7.2-stable** (Standard / GDScript)
-- Optional: `gdtoolkit` (`gdlint`, `gdformat`) for GDScript linting & formatting
-
-### Run the game in Godot
-```bash
+```sh
+godot --headless --path game --import --quit
 godot --path game
-```
-
-### Run the automated headless test suite
-Tests run at both `--fixed-fps 60` and `--fixed-fps 20` (verifying layout validation, Solution A & B, near-misses, empty bench, 20-run determinism, cross-run consistency, and SaveStore backup/corruption fallback):
-```bash
 ./scripts/test.sh
-```
-
-### Lint & format check
-```bash
 gdlint game
 gdformat --check game
 ```
 
-### Regenerate procedural WAVs
-```bash
-godot --headless --path game --script res://tools/gen_sounds.gd
-godot --headless --path game --import --quit
+Build and serve the current static web export:
+
+```sh
+WORKBENCH_PORT=8088 docker compose -p chainreaction -f docker-compose.yml up -d --build workbench
+curl -fsS http://127.0.0.1:8088/healthz
+curl -fsS http://127.0.0.1:8088/version.json
 ```
 
----
+Godot Web requires a secure context for browser features; use the approved HTTPS hostname for browser play rather than exposing an insecure LAN URL. Do not modify the external reverse proxy as part of local development.
 
-## Pinned Toolchain & Hashes
+## Project map
 
-- **Godot Engine:** `4.7.2-stable`
-  - `Godot_v4.7.2-stable_linux.x86_64.zip` SHA-512:
-    `9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65`
-  - `Godot_v4.7.2-stable_export_templates.tpz` SHA-512:
-    `ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079`
-- **Serving container:** `nginxinc/nginx-unprivileged:1.27-alpine` (non-root, port `8080`)
+- game/core/: level/layout schemas, part definitions, footprints, validation.
+- game/edit/: placement, selection, transforms, board presentation.
+- game/sim/: deterministic fixed-tick simulation and goals/mechanisms.
+- game/render/, game/ui/: drawing, HUD, navigation and results.
+- game/levels/: machine-readable puzzle definitions and fixtures.
+- game/tests/: layout, simulation, save, mechanism and regression tests.
+- art/blender/, art/masters/, game/assets/art/: editable artwork pipeline, masters and runtime art.
+- Workbench-Chain-Reaction-PRD.md: product brief and dated scope corrections.
 
----
+See REVIEWER_GUIDE.md for architecture, puzzle schemas, fixtures, and design-review questions. See docs/acceptance/prd-desktop-coverage.md and docs/art/art-integration-handoff.md for verified status and known gaps.
 
-## Caching, Compression & Proxy Notes
+## Current verification and caveats
 
-- Each Docker build hashes all files in `game/` (excluding `.godot/`) into a 10-character `BUILD_ID`, exports `/out/workbench_<BUILD_ID>.*`, copies the entrypoint to `/out/index.html`, and writes `/out/version.json`.
-- `.html`, `.js`, `.wasm`, and `.pck` artifacts are pre-compressed with `gzip -9`; `docker/nginx.conf` enables `gzip_static on` alongside dynamic `gzip on`.
-- `/`, `/index.html`, and `/version.json` are served with `Cache-Control: no-cache` so upgrades pick up new hashed assets immediately with no stale asset combinations.
-- `/workbench_<BUILD_ID>.*` files are served with `Cache-Control: public, max-age=31536000, immutable`.
-- `.wasm` files are explicitly mapped to `application/wasm`.
+The latest reviewed source suite contains 138 checks and passed at 60 and 20 render fps; consult focused acceptance notes for evidence and ticks by level. The current public playtest deployment is https://chain.binkiewka.org. A deployment is not evidence of complete PRD acceptance.
 
-### Example Caddy Reverse Proxy (Documentation Only)
-```caddyfile
-workbench.example.com {
-    reverse_proxy 127.0.0.1:8080
-}
-```
+The warm hobbyist material direction is implemented but has not received photographic/visual sign-off. Browser smoke checks have used software WebGL in at least one environment; do not infer hardware performance from them. Human playtesting, device/browser coverage, and remaining PRD gates are recorded in the acceptance matrix. No license has been selected; do not treat this repository as open-source licensed.

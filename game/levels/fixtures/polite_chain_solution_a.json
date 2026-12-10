@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "level_id": "polite_chain",
+  "level_version": 2,
+  "expect": {
+    "success": true
+  },
+  "note": "The spool transfers from the powered belt onto a tuned ramp, then topples the three-domino chain through the guarded left-side switch entrance.",
+  "parts": [
+    {
+      "id": "p1",
+      "order": 1,
+      "type": "motor_belt",
+      "x": 210.0,
+      "y": 585.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p2",
+      "order": 2,
+      "type": "spool",
+      "x": 260.0,
+      "y": 550.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p3",
+      "order": 3,
+      "type": "ramp",
+      "x": 408.0,
+      "y": 595.0,
+      "rot": 8.0,
+      "flip": false
+    },
+    {
+      "id": "p4",
+      "order": 4,
+      "type": "domino",
+      "x": 548,
+      "y": 630.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p5",
+      "order": 5,
+      "type": "domino",
+      "x": 578,
+      "y": 630.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p6",
+      "order": 6,
+      "type": "domino",
+      "x": 608,
+      "y": 630.0,
+      "rot": 0.0,
+      "flip": false
+    }
+  ]
+}

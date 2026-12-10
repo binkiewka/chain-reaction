@@ -1,0 +1,143 @@
+{
+  "level_id": "polite_chain",
+  "level_version": 2,
+  "title_key": "lvl_chain_title",
+  "task_key": "lvl_chain_task",
+  "board": {
+    "w": 1200,
+    "h": 700,
+    "build_rect": [
+      10,
+      40,
+      1180,
+      640
+    ]
+  },
+  "fixtures": [
+    {
+      "id": "rail",
+      "type": "rail",
+      "rect": [
+        0,
+        0,
+        1200,
+        32
+      ]
+    },
+    {
+      "id": "floor",
+      "type": "floor",
+      "rect": [
+        0,
+        680,
+        1200,
+        20
+      ]
+    },
+    {
+      "id": "wall_l",
+      "type": "wall",
+      "rect": [
+        -20,
+        0,
+        20,
+        700
+      ]
+    },
+    {
+      "id": "wall_r",
+      "type": "wall",
+      "rect": [
+        1190,
+        0,
+        20,
+        700
+      ]
+    },
+    {
+      "id": "switch_keep_clear",
+      "type": "no_build",
+      "rect": [
+        630,
+        555,
+        130,
+        115
+      ]
+    },
+    {
+      "id": "chain_switch",
+      "type": "end_switch",
+      "rect": [
+        670,
+        610,
+        60,
+        48
+      ]
+    },
+    {
+      "id": "switch_roof",
+      "type": "chain_guard",
+      "rect": [
+        640,
+        565,
+        120,
+        10
+      ]
+    },
+    {
+      "id": "switch_right_wall",
+      "type": "chain_guard",
+      "rect": [
+        750,
+        565,
+        10,
+        105
+      ]
+    },
+    {
+      "id": "spill_tray",
+      "type": "spill_tray",
+      "rect": [
+        1030,
+        596,
+        150,
+        84
+      ]
+    }
+  ],
+  "inventory": {
+    "marble": 1,
+    "steel_ball": 1,
+    "ramp": 2,
+    "seesaw": 1,
+    "spool": 1,
+    "spring_pad": 1,
+    "domino": 3,
+    "motor_belt": 1
+  },
+  "goal": {
+    "type": "switch_without_spill",
+    "switch_x": 650,
+    "switch_y": 606,
+    "switch_w": 56,
+    "switch_h": 46,
+    "spill_x": 1032,
+    "spill_y": 598,
+    "spill_w": 146,
+    "spill_h": 78
+  },
+  "time_cap_ticks": 1800,
+  "hint_ghost": {
+    "type": "motor_belt",
+    "x": 220,
+    "y": 580,
+    "rot": 0,
+    "flip": false,
+    "text_key": "hint_chain_belt"
+  },
+  "hints": [
+    "hint_chain_belt",
+    "hint_chain_ramp",
+    "hint_chain_domino"
+  ]
+}

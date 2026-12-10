@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "level_id": "polite_chain",
+  "level_version": 2,
+  "expect": {
+    "success": false
+  },
+  "note": "The spool is directed into the spill tray and must fail rather than activate the end switch.",
+  "parts": [
+    {
+      "id": "p1",
+      "order": 1,
+      "type": "motor_belt",
+      "x": 920.0,
+      "y": 540.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p2",
+      "order": 2,
+      "type": "spool",
+      "x": 940.0,
+      "y": 500.0,
+      "rot": 0.0,
+      "flip": false
+    }
+  ]
+}

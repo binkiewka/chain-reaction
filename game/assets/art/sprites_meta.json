@@ -1,0 +1,140 @@
+{
+  "sprite_scale": 2.0,
+  "sim_size": [
+    1200,
+    700
+  ],
+  "backdrop": {
+    "file": "res://assets/art/bench_backdrop.webp",
+    "w": 2400,
+    "h": 1400
+  },
+  "sprites": {
+    "marble_amber": {
+      "file": "res://assets/art/marble_amber.webp",
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ]
+    },
+    "marble_teal": {
+      "file": "res://assets/art/marble_teal.webp",
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ]
+    },
+    "marble_rose": {
+      "file": "res://assets/art/marble_rose.webp",
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ]
+    },
+    "marble_cobalt": {
+      "file": "res://assets/art/marble_cobalt.webp",
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ]
+    },
+    "steel_ball": {
+      "file": "res://assets/art/steel_ball.webp",
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ]
+    },
+    "spool": {
+      "file": "res://assets/art/spool.webp",
+      "w": 96,
+      "h": 96,
+      "pivot": [
+        48,
+        48
+      ]
+    },
+    "ramp": {
+      "file": "res://assets/art/ramp.webp",
+      "w": 464,
+      "h": 48,
+      "pivot": [
+        232,
+        24
+      ]
+    },
+    "seesaw_stand": {
+      "file": "res://assets/art/seesaw_stand.webp",
+      "w": 540,
+      "h": 180,
+      "pivot": [
+        270,
+        20
+      ]
+    },
+    "seesaw_plank": {
+      "file": "res://assets/art/seesaw_plank.webp",
+      "w": 512,
+      "h": 80,
+      "pivot": [
+        256,
+        52
+      ]
+    },
+    "seesaw_plank_flipped": {
+      "file": "res://assets/art/seesaw_plank_flipped.webp",
+      "w": 512,
+      "h": 80,
+      "pivot": [
+        256,
+        52
+      ]
+    },
+    "bell_plunger_idle": {
+      "file": "res://assets/art/bell_plunger_idle.webp",
+      "w": 96,
+      "h": 112,
+      "pivot": [
+        32,
+        56
+      ]
+    },
+    "bell_plunger_lit": {
+      "file": "res://assets/art/bell_plunger_lit.webp",
+      "w": 96,
+      "h": 112,
+      "pivot": [
+        32,
+        56
+      ]
+    },
+    "bell_dome_idle": {
+      "file": "res://assets/art/bell_dome_idle.webp",
+      "w": 160,
+      "h": 160,
+      "pivot": [
+        80,
+        128
+      ]
+    },
+    "bell_dome_lit": {
+      "file": "res://assets/art/bell_dome_lit.webp",
+      "w": 160,
+      "h": 160,
+      "pivot": [
+        80,
+        128
+      ]
+    }
+  }
+}

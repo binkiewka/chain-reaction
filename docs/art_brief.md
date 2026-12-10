@@ -1,7 +1,7 @@
 # Art Brief — Workbench: Chain Reaction
 
-**Status:** Milestone A (Greybox) — Procedural Vector Art Only  
-**Deferred to Milestone B:** Image-generation concept studies and Blender 5.2.4 production renders. Nothing in the Milestone A build uses generated images or Blender renders.
+**Status:** Doorbell visual-slice revision — Blender/Cycles artwork integrated 2026-12-09
+Concept studies are look references; the runtime artwork is rendered from the editable Blender scene and exported to WebP. Current product target is desktop only (dated scope correction in `Workbench-Chain-Reaction-PRD.md` and `AGENTS.md`).
 
 ## Visual Direction (Preserved from PRD §5)
 - Look like a close-up photograph of a real workshop: warm bench lighting, brushed metal, scratched clear acrylic, rubber belts, engraved markings, and tangible moving parts.
@@ -11,9 +11,12 @@
   2. Warm hobbyist bench (default candidate unless another reads better at phone size)
   3. High-contrast lab bench
 
-### Starter Prompt (PRD §5)
-> *Straight-on orthographic close-up of a real home engineering workbench, amber task light with cool soft fill, brushed aluminium measuring rail, smudged acrylic side panel, scuffed rubber mat, neutral central work area occupying most of the frame, detail concentrated at edges, physically plausible surface wear, no text, no loose parts on the playfield, no logos, no perspective distortion.*
+### Production source
 
-## Milestone A Implementation
-- All bench visuals (amber-lit rubber mat, brushed aluminium measuring rail with 20 px / 100 px ticks, scratched acrylic edge strips, brass bell housing/plunger, glass marble, steel ball, ramp, seesaw, spool, and contact shadows) are rendered procedurally via Godot `_draw()` in `game/render/part_drawer.gd`.
-- Audio effects (`bell.wav`, `place.wav`, `click.wav`, `fail.wav`) are generated procedurally via `game/tools/gen_sounds.gd`.
+- Editable scene: `art/blender/workbench_scene.blend`; builder: `art/blender/build_workbench_art.py`; runtime conversion: `art/blender/export_webp.py`.
+- Blender 5.2.4 scene uses a straight-on orthographic camera matched to a 1200×700 simulation board and Cycles OptiX where available. Current configured Cycles samples: 160.
+- Runtime images and pivot dimensions are in `game/assets/art/`; `sprites_meta.json` is the placement source of truth. Preserve collider dimensions and simulation origins when revising pivots.
+- Previous scene, script, masters and runtime exports are retained under `art/revisions/pre-desktop-revamp-2026-12-09/`.
+- Look references are existing `art/concepts/study_*.jpg`, including `study_hobbyist.jpg`; these are not runtime renders and were not generated during this task. No new image-generation model/prompt/terms are claimed.
+- The 2026-12-09 visual revision cools the central rubber mat, removes the repeated 40 px grid geometry, and keeps the baked rail, guards and bell housing in the photographed fixture layer. Godot retains interactive overlays/parts and selection/debug feedback.
+- Audio effects (`bell.wav`, `place.wav`, `click.wav`, `fail.wav`) remain procedurally generated via `game/tools/gen_sounds.gd`.

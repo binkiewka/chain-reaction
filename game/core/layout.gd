@@ -2,6 +2,8 @@ class_name LayoutData
 extends RefCounted
 
 const SCHEMA_VERSION: int = 1
+const FREE_BUILD_MAX_PARTS: int = 64
+const MAX_STABLE_INDEX: int = 1_000_000_000
 
 var schema_version: int = SCHEMA_VERSION
 var level_id: String = ""
@@ -86,6 +88,25 @@ static func _is_finite_number(val: Variant) -> bool:
 	return not is_nan(f) and not is_inf(f)
 
 
+static func _is_stable_part_id(part_id: String) -> bool:
+	if not part_id.begins_with("p") or part_id.length() < 2:
+		return false
+	var suffix: String = part_id.substr(1)
+	if not suffix.is_valid_int() or suffix.length() > 10:
+		return false
+	var index: int = int(suffix)
+	return index > 0 and index <= MAX_STABLE_INDEX
+
+
+static func _is_exact_integer(val: Variant) -> bool:
+	if not _is_finite_number(val):
+		return false
+	var number: float = float(val)
+	if absf(number) > float(MAX_STABLE_INDEX):
+		return false
+	return float(int(number)) == number
+
+
 static func validate(data: Variant, level: LevelData) -> Dictionary:
 	var raw: Variant = data
 	if data is String:
@@ -99,22 +120,25 @@ static func validate(data: Variant, level: LevelData) -> Dictionary:
 
 	var dict: Dictionary = raw
 	var sv: Variant = dict.get("schema_version", null)
-	if not _is_finite_number(sv) or int(sv) != SCHEMA_VERSION:
+	if not _is_exact_integer(sv) or int(sv) != SCHEMA_VERSION:
 		return {"ok": false, "error_key": "err_schema_version", "layout": null}
 
 	var lid: Variant = dict.get("level_id", null)
 	var lver: Variant = dict.get("level_version", null)
 	if not (lid is String) or str(lid) != level.level_id:
 		return {"ok": false, "error_key": "err_level_mismatch", "layout": null}
-	if not _is_finite_number(lver) or int(lver) != level.level_version:
+	if not _is_exact_integer(lver) or int(lver) != level.level_version:
 		return {"ok": false, "error_key": "err_level_mismatch", "layout": null}
 
 	var raw_parts: Variant = dict.get("parts", null)
 	if not (raw_parts is Array):
 		return {"ok": false, "error_key": "err_invalid_json", "layout": null}
+	if level.level_id == "free_build" and (raw_parts as Array).size() > FREE_BUILD_MAX_PARTS:
+		return {"ok": false, "error_key": "err_free_build_cap", "layout": null}
 
 	var layout := empty_for_level(level)
 	var seen_ids: Dictionary = {}
+	var seen_orders: Dictionary = {}
 	var counts: Dictionary = {}
 
 	for item: Variant in raw_parts as Array:
@@ -126,6 +150,8 @@ static func validate(data: Variant, level: LevelData) -> Dictionary:
 		if not (pid_v is String) or (pid_v as String).is_empty():
 			return {"ok": false, "error_key": "err_invalid_json", "layout": null}
 		var pid: String = pid_v
+		if level.level_id == "free_build" and not _is_stable_part_id(pid):
+			return {"ok": false, "error_key": "err_invalid_json", "layout": null}
 		if seen_ids.has(pid):
 			return {"ok": false, "error_key": "err_duplicate_id", "layout": null}
 		seen_ids[pid] = true
@@ -150,7 +176,21 @@ static func validate(data: Variant, level: LevelData) -> Dictionary:
 		if not (flipv is bool):
 			return {"ok": false, "error_key": "err_invalid_json", "layout": null}
 
+		if not _is_exact_integer(orderv):
+			return {"ok": false, "error_key": "err_invalid_json", "layout": null}
 		var rot_f: float = float(rotv)
+		var order_i: int = int(orderv)
+		if (
+			float(order_i) != float(orderv)
+			or order_i < 1
+			or order_i > MAX_STABLE_INDEX
+			or seen_orders.has(order_i)
+		):
+			return {"ok": false, "error_key": "err_invalid_json", "layout": null}
+		seen_orders[order_i] = true
+		for key: Variant in p.keys():
+			if not ["id", "order", "type", "x", "y", "rot", "flip", "mark"].has(str(key)):
+				return {"ok": false, "error_key": "err_invalid_json", "layout": null}
 		var flip_b: bool = flipv
 		if not PartDefs.can_rotate(ptype) and absf(rot_f) > 0.001:
 			return {"ok": false, "error_key": "err_unsupported_transform", "layout": null}
@@ -164,13 +204,20 @@ static func validate(data: Variant, level: LevelData) -> Dictionary:
 
 		var clean_part: Dictionary = {
 			"id": pid,
-			"order": int(orderv),
+			"order": order_i,
 			"type": ptype,
 			"x": float(xv),
 			"y": float(yv),
 			"rot": rot_f,
 			"flip": flip_b,
 		}
+		if ptype == "target_marble":
+			var expected_mark: String = str(level.goal.get("target_mark", ""))
+			if expected_mark.is_empty() or str(p.get("mark", "")) != expected_mark:
+				return {"ok": false, "error_key": "err_target_mark", "layout": null}
+			clean_part["mark"] = expected_mark
+		elif p.has("mark"):
+			return {"ok": false, "error_key": "err_target_mark", "layout": null}
 		var fp_err: String = Footprint.check_part(clean_part, level, layout.parts)
 		if fp_err != "":
 			return {"ok": false, "error_key": fp_err, "layout": null}

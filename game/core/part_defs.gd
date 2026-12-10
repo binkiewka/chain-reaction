@@ -7,6 +7,10 @@ const PART_TYPES: Array[String] = [
 	"ramp",
 	"seesaw",
 	"spool",
+	"spring_pad",
+	"target_marble",
+	"domino",
+	"motor_belt",
 ]
 
 const MARBLE_RADIUS: float = 11.0
@@ -14,6 +18,10 @@ const STEEL_RADIUS: float = 13.0
 const SPOOL_RADIUS: float = 20.0
 const RAMP_LENGTH: float = 220.0
 const RAMP_THICKNESS: float = 12.0
+const SPRING_PAD_WIDTH: float = 76.0
+const SPRING_PAD_HEIGHT: float = 18.0
+const DOMINO_SIZE: Vector2 = Vector2(24.0, 100.0)
+const MOTOR_BELT_SIZE: Vector2 = Vector2(176.0, 22.0)
 
 const SEESAW_PLANK_LEN: float = 240.0
 const SEESAW_PLANK_THICK: float = 10.0
@@ -55,6 +63,11 @@ static func get_def(part_type: String) -> Dictionary:
 				"can_rotate": false,
 				"can_flip": false,
 			}
+		"target_marble":
+			var target: Dictionary = get_def("marble")
+			target["type"] = "target_marble"
+			target["name_key"] = "part_target_marble"
+			return target
 		"steel_ball":
 			return {
 				"type": "steel_ball",
@@ -88,6 +101,41 @@ static func get_def(part_type: String) -> Dictionary:
 				"body": "static_rect",
 				"size": Vector2(RAMP_LENGTH, RAMP_THICKNESS),
 				"friction": 0.6,
+				"bounce": 0.0,
+				"can_rotate": true,
+				"can_flip": true,
+			}
+		"spring_pad":
+			return {
+				"type": "spring_pad",
+				"name_key": "part_spring_pad",
+				"body": "spring_pad",
+				"size": Vector2(SPRING_PAD_WIDTH, SPRING_PAD_HEIGHT),
+				"friction": 0.7,
+				"bounce": 0.0,
+				"can_rotate": true,
+				"can_flip": false,
+			}
+		"domino":
+			return {
+				"type": "domino",
+				"name_key": "part_domino",
+				"body": "dynamic_rect",
+				"size": DOMINO_SIZE,
+				"mass": 0.72,
+				"friction": 0.82,
+				"bounce": 0.02,
+				"linear_damp": 0.03,
+				"can_rotate": true,
+				"can_flip": false,
+			}
+		"motor_belt":
+			return {
+				"type": "motor_belt",
+				"name_key": "part_motor_belt",
+				"body": "motor_belt",
+				"size": MOTOR_BELT_SIZE,
+				"friction": 0.95,
 				"bounce": 0.0,
 				"can_rotate": true,
 				"can_flip": true,

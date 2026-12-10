@@ -12,16 +12,19 @@ var debug_draw_enabled: bool = false
 var is_running_mode: bool = false
 
 
-func _process(_delta: float) -> void:
-	if not is_running_mode:
-		queue_redraw()
-
-
 func _draw() -> void:
 	if level == null or is_running_mode:
 		return
 
-	PartDrawer.draw_bench_backdrop(self, level, true, 0.0, false, Strings.t("fixture_keep_clear"))
+	PartDrawer.draw_bench_backdrop(
+		self,
+		level,
+		true,
+		0.0,
+		false,
+		Strings.t("fixture_keep_clear"),
+		Strings.t("fixture_delivery_cradle")
+	)
 
 	# Draw bell plunger at rest in Build mode
 	var housing_x: float = 1150.0
@@ -48,7 +51,7 @@ func _draw() -> void:
 			var pos := Vector2(float(part.get("x", 0.0)), float(part.get("y", 0.0)))
 			var flip: bool = bool(part.get("flip", false))
 			var rot_rad: float = 0.0
-			if ptype == "ramp":
+			if ptype in ["ramp", "spring_pad", "domino", "motor_belt"]:
 				rot_rad = deg_to_rad(PartDefs.effective_rot_deg(part))
 
 			var idx: int = marble_idx
@@ -73,7 +76,7 @@ func _draw_hint_ghost(hg: Dictionary) -> void:
 	var pos := Vector2(float(hg.get("x", 0.0)), float(hg.get("y", 0.0)))
 	var flip: bool = bool(hg.get("flip", false))
 	var rot_rad: float = 0.0
-	if ptype == "ramp":
+	if ptype in ["ramp", "spring_pad", "domino", "motor_belt"]:
 		rot_rad = deg_to_rad(PartDefs.effective_rot_deg(hg))
 	var tint := Color(1.0, 0.85, 0.35, 1.0)
 	PartDrawer.draw_part_transformed(self, ptype, pos, rot_rad, 1.0, flip, 0, 0.35, tint)
@@ -101,7 +104,7 @@ func _draw_ghost(part: Dictionary, legal: bool, reason_key: String) -> void:
 	var pos := Vector2(float(part.get("x", 0.0)), float(part.get("y", 0.0)))
 	var flip: bool = bool(part.get("flip", false))
 	var rot_rad: float = 0.0
-	if ptype == "ramp":
+	if ptype in ["ramp", "spring_pad", "domino", "motor_belt"]:
 		rot_rad = deg_to_rad(PartDefs.effective_rot_deg(part))
 	var tint := Color(0.45, 0.95, 0.55, 1.0) if legal else Color(0.98, 0.38, 0.35, 1.0)
 	PartDrawer.draw_part_transformed(self, ptype, pos, rot_rad, 1.0, flip, 0, 0.62, tint)

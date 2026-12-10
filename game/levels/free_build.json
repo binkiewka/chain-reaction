@@ -1,0 +1,75 @@
+{
+  "level_id": "free_build",
+  "level_version": 1,
+  "title_key": "lvl_free_build_title",
+  "task_key": "lvl_free_build_task",
+  "board": {
+    "w": 1200,
+    "h": 700,
+    "build_rect": [
+      10,
+      40,
+      1180,
+      640
+    ]
+  },
+  "fixtures": [
+    {
+      "id": "rail",
+      "type": "rail",
+      "rect": [
+        0,
+        0,
+        1200,
+        32
+      ]
+    },
+    {
+      "id": "floor",
+      "type": "floor",
+      "rect": [
+        0,
+        680,
+        1200,
+        20
+      ]
+    },
+    {
+      "id": "wall_l",
+      "type": "wall",
+      "rect": [
+        -20,
+        0,
+        20,
+        700
+      ]
+    },
+    {
+      "id": "wall_r",
+      "type": "wall",
+      "rect": [
+        1190,
+        0,
+        20,
+        700
+      ]
+    }
+  ],
+  "inventory": {
+    "marble": 64,
+    "steel_ball": 64,
+    "ramp": 64,
+    "seesaw": 64,
+    "spool": 64,
+    "spring_pad": 64,
+    "domino": 64,
+    "motor_belt": 64,
+    "target_marble": 0
+  },
+  "goal": {
+    "type": "free_build"
+  },
+  "time_cap_ticks": 0,
+  "hint_ghost": {},
+  "hints": []
+}

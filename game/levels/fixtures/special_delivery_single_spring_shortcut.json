@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "level_id": "special_delivery",
+  "level_version": 3,
+  "expect": {
+    "success": false
+  },
+  "note": "One-device shortcut attempt: target in the cradle plus an isolated spring, without either transfer ramp; it does not reach the marked receiver.",
+  "parts": [
+    {
+      "id": "p1",
+      "order": 1,
+      "type": "target_marble",
+      "mark": "delivery_target",
+      "x": 300,
+      "y": 260,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p2",
+      "order": 2,
+      "type": "spring_pad",
+      "x": 780,
+      "y": 490,
+      "rot": 15,
+      "flip": false
+    }
+  ]
+}

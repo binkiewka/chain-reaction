@@ -1,0 +1,4 @@
+{
+  "domino": {"size": [48, 200], "pivot": [24, 100], "source": "masters/domino.png", "game_size": [24, 100]},
+  "motor_belt": {"size": [352, 44], "pivot": [176, 22], "source": "masters/motor_belt.png", "game_size": [176, 22]}
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "level_id": "special_delivery",
+  "level_version": 3,
+  "expect": {
+    "success": false
+  },
+  "note": "Adversarial baseline: only the marked marble is placed in the loading cradle; no route parts are built.",
+  "parts": [
+    {
+      "id": "p1",
+      "order": 1,
+      "type": "target_marble",
+      "mark": "delivery_target",
+      "x": 330,
+      "y": 350.0,
+      "rot": 0.0,
+      "flip": false
+    }
+  ]
+}

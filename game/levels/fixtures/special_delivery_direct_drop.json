@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "level_id": "special_delivery",
+  "level_version": 3,
+  "expect": {
+    "valid": false,
+    "error_key": "err_target_start_zone"
+  },
+  "note": "Rejected exploit: the marked target is pre-seated directly in the receiver instead of being staged in the visible loading cradle.",
+  "parts": [
+    {
+      "id": "p1",
+      "order": 1,
+      "type": "target_marble",
+      "mark": "delivery_target",
+      "x": 970,
+      "y": 500,
+      "rot": 0.0,
+      "flip": false
+    }
+  ]
+}

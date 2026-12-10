@@ -27,6 +27,8 @@ var _hint_index: int = 0
 var _timeouts_since_hint: int = 0
 var _det_running: bool = false
 var _pending_exit_run: bool = false
+var _last_ui_tick: int = -1
+var _last_ui_state: int = -1
 
 
 func _ready() -> void:
@@ -138,6 +140,7 @@ func _show_landing() -> void:
 	var callbacks: Dictionary = {
 		"play_doorbell": _start_doorbell,
 		"puzzle_select": _show_puzzle_select,
+		"free_build": _start_free_build,
 		"settings": _open_settings,
 	}
 	_screen_node = WorkbenchScreens.create_landing_screen(callbacks)
@@ -151,6 +154,9 @@ func _show_puzzle_select() -> void:
 	_screen = Screen.PUZZLE_SELECT
 	var callbacks: Dictionary = {
 		"play_doorbell": _start_doorbell,
+		"play_delivery": _start_special_delivery,
+		"play_chain": _start_polite_chain,
+		"free_build": _start_free_build,
 		"back": _show_landing,
 	}
 	_screen_node = WorkbenchScreens.create_puzzle_select_screen(callbacks)
@@ -172,6 +178,26 @@ func _close_settings() -> void:
 
 
 func _start_doorbell(load_draft: bool = true) -> void:
+	_start_level("doorbell", load_draft)
+
+
+func _start_special_delivery(load_draft: bool = true) -> void:
+	_start_level("special_delivery", load_draft)
+
+
+func _start_polite_chain(load_draft: bool = true) -> void:
+	_start_level("polite_chain", load_draft)
+
+
+func _start_free_build(load_draft: bool = true) -> void:
+	_start_level("free_build", load_draft)
+
+
+func _start_level(level_id: String, load_draft: bool = true) -> void:
+	_level = LevelData.load_from_file("res://levels/%s.json" % level_id)
+	if _level == null:
+		_show_puzzle_select()
+		return
 	_clear_screen()
 	_screen = Screen.GAME
 	_sim_state = SimState.BUILD
@@ -208,12 +234,26 @@ func _start_doorbell(load_draft: bool = true) -> void:
 	_edit_ctrl = EditController.new()
 	_edit_ctrl.setup(_level, _board_view)
 
+	var legacy_draft_notice: bool = false
 	if load_draft:
 		var draft: Dictionary = SaveStore.get_draft(_level.level_id)
 		if not draft.is_empty():
-			var vres: Dictionary = LayoutData.validate(draft, _level)
+			var candidate_draft: Dictionary = draft.duplicate(true)
+			var draft_level_version: int = int(draft.get("level_version", 0))
+			var legacy_level_revision: bool = (
+				["special_delivery", "polite_chain"].has(_level.level_id)
+				and draft_level_version > 0
+				and draft_level_version < _level.level_version
+			)
+			if legacy_level_revision:
+				candidate_draft["level_version"] = _level.level_version
+			var vres: Dictionary = LayoutData.validate(candidate_draft, _level)
 			if vres["ok"]:
 				_edit_ctrl.load_layout(vres["layout"])
+			elif legacy_level_revision:
+				legacy_draft_notice = SaveStore.preserve_draft_copy(
+					_level.level_id, "%s_legacy_v%d" % [_level.level_id, draft_level_version]
+				)
 
 	_hud = WorkbenchHud.new()
 	_hud.setup(_edit_ctrl, _level)
@@ -234,12 +274,17 @@ func _start_doorbell(load_draft: bool = true) -> void:
 	_hud.back_to_build_requested.connect(_back_to_build)
 	_hud.next_puzzle_requested.connect(_show_puzzle_select)
 	_hud.determinism_test_requested.connect(_run_determinism_check)
+	_hud.clear_bench_requested.connect(_confirm_clear_bench)
+	_hud.export_layout_requested.connect(_show_export_dialog)
+	_hud.import_layout_requested.connect(_show_import_dialog)
 	_hud.tray_part_pressed.connect(_edit_ctrl.toggle_placing)
 	_hud.tray_part_drag_started.connect(_on_tray_drag_started)
 	_hud.tray_part_drag_ended.connect(_on_tray_drag_ended)
 
 	_layout_board()
-	if not SaveStore.last_warning_key.is_empty():
+	if legacy_draft_notice:
+		_hud.show_toast(Strings.t("notice_delivery_legacy_draft"), 8.0)
+	elif not SaveStore.last_warning_key.is_empty():
 		_hud.show_toast(Strings.t(SaveStore.last_warning_key), 4.0)
 
 
@@ -285,6 +330,115 @@ func _on_tray_drag_ended(global_pos: Vector2) -> void:
 	if _sim_state != SimState.BUILD or _edit_ctrl == null:
 		return
 	_edit_ctrl.end_tray_drag(_screen_to_board(global_pos))
+
+
+func _confirm_clear_bench() -> void:
+	if (
+		_sim_state != SimState.BUILD
+		or _level == null
+		or _level.level_id != "free_build"
+		or _edit_ctrl == null
+	):
+		return
+	var dialog := ConfirmationDialog.new()
+	dialog.title = Strings.t("free_clear_title")
+	dialog.dialog_text = Strings.t("free_clear_confirm")
+	dialog.ok_button_text = Strings.t("free_clear_confirm_button")
+	dialog.cancel_button_text = Strings.t("btn_cancel")
+	dialog.confirmed.connect(
+		func() -> void:
+			_edit_ctrl.clear_layout()
+			dialog.queue_free()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(460, 180))
+
+
+func _show_export_dialog() -> void:
+	if (
+		_sim_state != SimState.BUILD
+		or _level == null
+		or _level.level_id != "free_build"
+		or _edit_ctrl == null
+	):
+		return
+	var dialog := AcceptDialog.new()
+	dialog.title = Strings.t("free_export_title")
+	dialog.ok_button_text = Strings.t("btn_close")
+	dialog.min_size = Vector2i(720, 520)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 10)
+	dialog.add_child(content)
+	var hint := Label.new()
+	hint.text = Strings.t("free_export_instructions")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(hint)
+	var text_edit := TextEdit.new()
+	text_edit.custom_minimum_size = Vector2(680, 390)
+	text_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	text_edit.editable = false
+	text_edit.text = FreeBuildTransfer.export_layout(_edit_ctrl.layout)
+	content.add_child(text_edit)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(760, 560))
+	text_edit.grab_focus()
+	text_edit.select_all()
+
+
+func _show_import_dialog(initial_text: String = "") -> void:
+	if (
+		_sim_state != SimState.BUILD
+		or _level == null
+		or _level.level_id != "free_build"
+		or _edit_ctrl == null
+	):
+		return
+	var dialog := ConfirmationDialog.new()
+	dialog.title = Strings.t("free_import_title")
+	dialog.dialog_text = Strings.t("free_import_instructions")
+	dialog.ok_button_text = Strings.t("free_import_button")
+	dialog.cancel_button_text = Strings.t("btn_cancel")
+	dialog.min_size = Vector2i(720, 520)
+	var text_edit := TextEdit.new()
+	text_edit.custom_minimum_size = Vector2(680, 390)
+	text_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	text_edit.text = initial_text
+	dialog.add_child(text_edit)
+	dialog.confirmed.connect(
+		func() -> void:
+			_import_free_build_text(text_edit.text)
+			dialog.queue_free()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(760, 560))
+	text_edit.grab_focus()
+
+
+func _import_free_build_text(raw: String) -> bool:
+	if (
+		_sim_state != SimState.BUILD
+		or _level == null
+		or _level.level_id != "free_build"
+		or _edit_ctrl == null
+	):
+		return false
+	var result: Dictionary = FreeBuildTransfer.validate_import(raw, _level)
+	if not bool(result.get("ok", false)):
+		_hud.show_toast(Strings.t(str(result.get("error_key", "err_invalid_json"))), 5.0)
+		return false
+	var candidate: LayoutData = result.layout
+	if not SaveStore.save_draft(_level.level_id, candidate.to_dict()):
+		return false
+	_edit_ctrl.load_layout(candidate)
+	_hud.refresh_edit_state()
+	_hud.show_toast(Strings.t("free_import_success"), 3.0)
+	return true
 
 
 func _on_layout_committed(layout: LayoutData) -> void:
@@ -428,7 +582,7 @@ func _spawn_run_world() -> void:
 	_run_world.build(_level, _run_snapshot)
 
 	_goal_monitor = GoalMonitor.new()
-	_goal_monitor.setup(_level, _run_world.bell_button)
+	_goal_monitor.setup(_level, _run_world.bell_button, _run_world)
 	_run_world.add_child(_goal_monitor)
 	_goal_monitor.goal_succeeded.connect(_on_goal_succeeded)
 	_goal_monitor.timed_out.connect(_on_goal_timed_out)
@@ -491,13 +645,26 @@ func _on_goal_succeeded(tick: int) -> void:
 	if _sim_state != SimState.RUNNING:
 		return
 	_sim_state = SimState.RESULT_SUCCESS
-	if _run_world != null:
+	if _run_world != null and _run_world.bell_button != null:
 		_run_world.trigger_bell_ring()
-	Sfx.play("bell")
+		Sfx.play("bell")
+	else:
+		Sfx.play("click")
 	SaveStore.record_solve(_level.level_id, tick)
 	_hud.show_result_overlay(
-		true, tick, false, _back_to_build, _restart_run, _show_puzzle_select, Callable()
+		true, tick, false, _back_to_build, _restart_run, _next_puzzle, Callable()
 	)
+
+
+func _next_puzzle() -> void:
+	if _level.level_id == "doorbell":
+		_start_special_delivery()
+	elif _level.level_id == "special_delivery":
+		_start_polite_chain()
+	elif _level.level_id == "polite_chain":
+		_start_free_build()
+	else:
+		_show_puzzle_select()
 
 
 func _on_goal_timed_out(tick: int) -> void:
@@ -516,13 +683,28 @@ func _on_goal_timed_out(tick: int) -> void:
 		Callable(),
 		func() -> void:
 			_back_to_build()
-			_on_hint_requested()
+			_on_hint_requested(),
+		(
+			"spill"
+			if (
+				_level.level_id == "polite_chain"
+				and _run_world != null
+				and bool(_run_world.chain_goal_state().get("spill", false))
+			)
+			else "timeout"
+		)
 	)
 
 
 func _process(_delta: float) -> void:
 	if _screen != Screen.GAME or _hud == null:
 		return
+	var current_tick: int = -1 if _goal_monitor == null else _goal_monitor.tick_count
+	var current_state: int = int(_sim_state)
+	if current_tick == _last_ui_tick and current_state == _last_ui_state:
+		return
+	_last_ui_tick = current_tick
+	_last_ui_state = current_state
 	if _goal_monitor != null and _run_world != null:
 		_hud.update_run_progress(_goal_monitor.tick_count, _level.time_cap_ticks)
 		var travel_px: float = 0.0
@@ -568,7 +750,7 @@ func _run_determinism_check() -> void:
 		sv.add_child(w)
 		w.build(_level, snap)
 		var m := GoalMonitor.new()
-		m.setup(_level, w.bell_button)
+		m.setup(_level, w.bell_button, w)
 		w.add_child(m)
 		var done_info: Dictionary = {"tick": -1, "ok": false}
 		m.goal_succeeded.connect(
@@ -611,43 +793,82 @@ func _has_capture_arg(args: PackedStringArray) -> bool:
 func _run_capture_mode(args: PackedStringArray) -> void:
 	var mode: String = "build"
 	var out_path: String = "/tmp/workbench_capture.png"
-	for a: String in args:
-		if a.begins_with("--capture="):
-			mode = a.trim_prefix("--capture=")
-		elif a.begins_with("--out="):
-			out_path = a.trim_prefix("--out=")
+	var capture_level: String = "doorbell"
+	for arg: String in args:
+		if arg.begins_with("--capture="):
+			mode = arg.trim_prefix("--capture=")
+		elif arg.begins_with("--out="):
+			out_path = arg.trim_prefix("--out=")
+		elif arg.begins_with("--level="):
+			capture_level = arg.trim_prefix("--level=")
 
-	_start_doorbell(false)
-	var raw: String = FileAccess.get_file_as_string(
-		"res://levels/fixtures/doorbell_solution_a.json"
-	)
-	var vres: Dictionary = LayoutData.validate(raw, _level)
-	if vres["ok"]:
-		_edit_ctrl.load_layout(vres["layout"])
+	_start_level(capture_level, false)
+	var fixture_name: String = "doorbell_solution_a.json"
+	if capture_level == "special_delivery":
+		fixture_name = "special_delivery_solution_a.json"
+	elif capture_level == "polite_chain":
+		fixture_name = "polite_chain_solution_a.json"
+	elif capture_level == "free_build":
+		fixture_name = "free_build_showcase.json" if mode in ["populated", "run"] else ""
+	if mode == "failure" and capture_level == "special_delivery":
+		fixture_name = "special_delivery_nearmiss_a.json"
+	elif mode == "failure" and capture_level == "polite_chain":
+		fixture_name = "polite_chain_nearmiss_a.json"
+	if not fixture_name.is_empty():
+		var raw: String = FileAccess.get_file_as_string("res://levels/fixtures/%s" % fixture_name)
+		var vres: Dictionary = LayoutData.validate(raw, _level)
+		if vres["ok"]:
+			_edit_ctrl.load_layout(vres["layout"])
+		else:
+			push_error("Capture fixture failed layout validation: %s" % str(vres))
+			get_tree().quit(2)
+			return
 
-	await get_tree().process_frame
-	await get_tree().process_frame
-	await get_tree().process_frame
+	for _i: int in range(3):
+		await get_tree().process_frame
 
-	if mode == "build":
+	if mode == "clear_confirm":
+		_confirm_clear_bench()
+		await get_tree().process_frame
+	elif mode == "import_error":
+		_import_free_build_text("{invalid json")
+		for _i: int in range(4):
+			await get_tree().process_frame
+	elif mode in ["build", "populated"]:
 		if not _edit_ctrl.layout.parts.is_empty():
 			_edit_ctrl.selected_id = str(_edit_ctrl.layout.parts[0]["id"])
 			_board_view.selected_id = _edit_ctrl.selected_id
 			_board_view.queue_redraw()
 			_hud.refresh_edit_state()
-		await get_tree().process_frame
-		await get_tree().process_frame
-		get_viewport().get_texture().get_image().save_png(out_path)
-		get_tree().quit(0)
-		return
-
-	if mode == "success":
+		for _i: int in range(2):
+			await get_tree().process_frame
+	elif mode in ["success", "failure", "run"]:
+		Settings.muted = true
 		_start_run()
 		var frames: int = 0
-		while _sim_state == SimState.RUNNING and frames < 2400:
-			await get_tree().process_frame
-			frames += 1
+		if mode == "run":
+			var motion_capture_ticks: int = (
+				1865
+				if capture_level == "free_build"
+				else (195 if capture_level == "polite_chain" else 170)
+			)
+			while frames < motion_capture_ticks and _sim_state == SimState.RUNNING:
+				await get_tree().physics_frame
+				frames += 1
+		else:
+			while _sim_state == SimState.RUNNING and frames < 2400:
+				await get_tree().physics_frame
+				frames += 1
+			if frames >= 2400 and _sim_state == SimState.RUNNING:
+				push_error("Capture did not reach a result state")
+				get_tree().quit(3)
+				return
 		for _i: int in range(6):
 			await get_tree().process_frame
-		get_viewport().get_texture().get_image().save_png(out_path)
-		get_tree().quit(0)
+	else:
+		push_error("Unknown capture mode: %s" % mode)
+		get_tree().quit(2)
+		return
+
+	get_viewport().get_texture().get_image().save_png(out_path)
+	get_tree().quit(0)

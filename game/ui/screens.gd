@@ -6,22 +6,22 @@ static func build_theme(high_contrast: bool) -> Theme:
 	var theme := Theme.new()
 
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.20, 0.18, 0.16, 1.0)
-	normal.border_color = Color(0.42, 0.37, 0.31, 1.0)
-	normal.set_border_width_all(2)
-	normal.set_corner_radius_all(6)
+	normal.bg_color = Color(0.105, 0.115, 0.12, 0.97)
+	normal.border_color = Color(0.28, 0.32, 0.34, 1.0)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(4)
 	normal.content_margin_left = 12
 	normal.content_margin_right = 12
 	normal.content_margin_top = 8
 	normal.content_margin_bottom = 8
 
 	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.27, 0.24, 0.21, 1.0)
-	hover.border_color = Color(0.76, 0.58, 0.30, 1.0)
+	hover.bg_color = Color(0.16, 0.18, 0.19, 1.0)
+	hover.border_color = Color(0.76, 0.53, 0.24, 1.0)
 
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.15, 0.13, 0.12, 1.0)
-	pressed.border_color = Color(0.92, 0.70, 0.32, 1.0)
+	pressed.bg_color = Color(0.075, 0.085, 0.09, 1.0)
+	pressed.border_color = Color(0.95, 0.68, 0.28, 1.0)
 
 	var disabled := normal.duplicate() as StyleBoxFlat
 	disabled.bg_color = Color(0.14, 0.13, 0.12, 0.7)
@@ -47,33 +47,121 @@ static func build_theme(high_contrast: bool) -> Theme:
 	theme.set_color("font_color", "Label", Color(0.94, 0.90, 0.84, 1.0))
 
 	var panel_sb := StyleBoxFlat.new()
-	panel_sb.bg_color = Color(0.13, 0.12, 0.11, 0.96)
-	panel_sb.border_color = Color(0.45, 0.38, 0.29, 1.0)
-	panel_sb.set_border_width_all(2)
-	panel_sb.set_corner_radius_all(8)
+	panel_sb.bg_color = Color(0.075, 0.085, 0.09, 0.97)
+	panel_sb.border_color = Color(0.24, 0.28, 0.30, 1.0)
+	panel_sb.set_border_width_all(1)
+	panel_sb.set_corner_radius_all(5)
 	theme.set_stylebox("panel", "PanelContainer", panel_sb)
 
 	return theme
 
 
-static func style_primary_button(btn: Button) -> void:
+static func style_header_panel(panel: PanelContainer) -> void:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.78, 0.50, 0.14, 1.0)
-	sb.border_color = Color(0.98, 0.78, 0.36, 1.0)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 18
-	sb.content_margin_right = 18
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 10
-	var hover := sb.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.86, 0.58, 0.18, 1.0)
-	var pressed := sb.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.64, 0.40, 0.10, 1.0)
-	btn.add_theme_stylebox_override("normal", sb)
+	sb.bg_color = Color(0.085, 0.09, 0.088, 0.98)
+	sb.border_color = Color(0.30, 0.31, 0.28, 1.0)
+	sb.set_border_width_all(1)
+	sb.border_width_bottom = 2
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	panel.add_theme_stylebox_override("panel", sb)
+
+
+static func style_task_card(panel: PanelContainer) -> void:
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color(0.82, 0.76, 0.63, 1.0)
+	paper.border_color = Color(0.96, 0.88, 0.70, 1.0)
+	paper.set_border_width_all(1)
+	paper.border_width_left = 4
+	paper.set_corner_radius_all(3)
+	paper.content_margin_left = 11
+	paper.content_margin_right = 12
+	paper.content_margin_top = 2
+	paper.content_margin_bottom = 2
+	panel.add_theme_stylebox_override("panel", paper)
+
+
+static func style_cabinet_panel(panel: PanelContainer) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.12, 0.13, 0.13, 0.98)
+	sb.border_color = Color(0.38, 0.36, 0.30, 1.0)
+	sb.set_border_width_all(1)
+	sb.border_width_top = 2
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 9
+	sb.content_margin_right = 9
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	panel.add_theme_stylebox_override("panel", sb)
+
+
+static func style_inspector_panel(panel: PanelContainer) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.18, 0.17, 0.14, 1.0)
+	sb.border_color = Color(0.58, 0.48, 0.31, 1.0)
+	sb.set_border_width_all(1)
+	sb.border_width_left = 3
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 5
+	sb.content_margin_right = 5
+	sb.content_margin_top = 3
+	sb.content_margin_bottom = 3
+	panel.add_theme_stylebox_override("panel", sb)
+
+
+static func style_quiet_button(btn: Button) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.12, 0.13, 0.13, 0.0)
+	normal.border_color = Color(0.35, 0.35, 0.32, 0.0)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(3)
+	normal.content_margin_left = 6
+	normal.content_margin_right = 6
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.26, 0.25, 0.21, 0.92)
+	hover.border_color = Color(0.55, 0.50, 0.38, 1.0)
+	var pressed := hover.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.34, 0.29, 0.20, 1.0)
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(0.10, 0.11, 0.11, 0.65)
+	btn.add_theme_stylebox_override("normal", normal)
 	btn.add_theme_stylebox_override("hover", hover)
 	btn.add_theme_stylebox_override("pressed", pressed)
-	btn.add_theme_color_override("font_color", Color(0.08, 0.06, 0.04, 1.0))
+	btn.add_theme_stylebox_override("disabled", disabled)
+
+
+static func style_primary_button(btn: Button) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.81, 0.52, 0.20, 1.0)
+	sb.border_color = Color(0.98, 0.78, 0.43, 1.0)
+	sb.set_border_width_all(1)
+	sb.border_width_bottom = 3
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	var hover := sb.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.91, 0.63, 0.28, 1.0)
+	var pressed := sb.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.66, 0.39, 0.13, 1.0)
+	var disabled := sb.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(0.32, 0.28, 0.22, 1.0)
+	disabled.border_color = Color(0.45, 0.40, 0.31, 1.0)
+	var focus := sb.duplicate() as StyleBoxFlat
+	focus.border_color = Color(1.0, 0.94, 0.58, 1.0)
+	focus.set_border_width_all(3)
+	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var state_style: StyleBoxFlat = {
+			"normal": sb, "hover": hover, "pressed": pressed, "disabled": disabled, "focus": focus
+		}[state]
+		btn.add_theme_stylebox_override(state, state_style)
+	btn.add_theme_color_override("font_color", Color(0.12, 0.09, 0.045, 1.0))
+	btn.add_theme_color_override("font_hover_color", Color(0.10, 0.07, 0.03, 1.0))
+	btn.add_theme_color_override("font_disabled_color", Color(0.74, 0.68, 0.54, 1.0))
 
 
 static func create_landing_screen(callbacks: Dictionary) -> Control:
@@ -137,9 +225,9 @@ static func create_landing_screen(callbacks: Dictionary) -> Control:
 	vbox.add_child(select_btn)
 
 	var free_btn := Button.new()
-	free_btn.text = "%s — %s" % [Strings.t("menu_free_build"), Strings.t("menu_coming_soon")]
+	free_btn.text = Strings.t("menu_free_build")
 	free_btn.custom_minimum_size = Vector2(0, 48)
-	free_btn.disabled = true
+	free_btn.pressed.connect(callbacks["free_build"])
 	vbox.add_child(free_btn)
 
 	var settings_btn := Button.new()
@@ -193,12 +281,31 @@ static func create_puzzle_select_screen(callbacks: Dictionary) -> Control:
 	b1.pressed.connect(callbacks["play_doorbell"])
 	vbox.add_child(b1)
 
-	for locked_key: String in ["puzzle_delivery_card", "puzzle_chain_card", "puzzle_free_card"]:
-		var bl := Button.new()
-		bl.text = "%s · %s" % [Strings.t(locked_key), Strings.t("puzzle_status_locked")]
-		bl.custom_minimum_size = Vector2(0, 48)
-		bl.disabled = true
-		vbox.add_child(bl)
+	var delivery_progress: Dictionary = SaveStore.get_progress("special_delivery")
+	var delivery_status: String = Strings.t("puzzle_status_ready")
+	if bool(delivery_progress.get("solved", false)):
+		delivery_status = Strings.t("puzzle_status_solved")
+	var delivery := Button.new()
+	delivery.text = "%s · %s" % [Strings.t("puzzle_delivery_card"), delivery_status]
+	delivery.custom_minimum_size = Vector2(0, 56)
+	style_primary_button(delivery)
+	delivery.pressed.connect(callbacks["play_delivery"])
+	vbox.add_child(delivery)
+	var chain_progress: Dictionary = SaveStore.get_progress("polite_chain")
+	var chain_status: String = Strings.t("puzzle_status_ready")
+	if bool(chain_progress.get("solved", false)):
+		chain_status = Strings.t("puzzle_status_solved")
+	var chain := Button.new()
+	chain.text = "%s · %s" % [Strings.t("puzzle_chain_card"), chain_status]
+	chain.custom_minimum_size = Vector2(0, 56)
+	style_primary_button(chain)
+	chain.pressed.connect(callbacks["play_chain"])
+	vbox.add_child(chain)
+	var bl := Button.new()
+	bl.text = Strings.t("puzzle_free_card")
+	bl.custom_minimum_size = Vector2(0, 48)
+	bl.pressed.connect(callbacks["free_build"])
+	vbox.add_child(bl)
 
 	var back_btn := Button.new()
 	back_btn.text = Strings.t("menu_back")

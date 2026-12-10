@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "level_id": "free_build",
+  "level_version": 1,
+  "expect": {
+    "valid": true
+  },
+  "parts": [
+    {
+      "id": "p1",
+      "order": 1,
+      "type": "marble",
+      "x": 120.0,
+      "y": 100.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p2",
+      "order": 2,
+      "type": "steel_ball",
+      "x": 180.0,
+      "y": 100.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p3",
+      "order": 3,
+      "type": "spool",
+      "x": 250.0,
+      "y": 110.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p4",
+      "order": 4,
+      "type": "ramp",
+      "x": 360.0,
+      "y": 220.0,
+      "rot": 15.0,
+      "flip": false
+    },
+    {
+      "id": "p5",
+      "order": 5,
+      "type": "seesaw",
+      "x": 620.0,
+      "y": 300.0,
+      "rot": 0.0,
+      "flip": false
+    },
+    {
+      "id": "p6",
+      "order": 6,
+      "type": "spring_pad",
+      "x": 850.0,
+      "y": 260.0,
+      "rot": 35.0,
+      "flip": false
+    },
+    {
+      "id": "p7",
+      "order": 7,
+      "type": "motor_belt",
+      "x": 920.0,
+      "y": 500.0,
+      "rot": 0.0,
+      "flip": true
+    },
+    {
+      "id": "p8",
+      "order": 8,
+      "type": "domino",
+      "x": 1060.0,
+      "y": 610.0,
+      "rot": 0.0,
+      "flip": false
+    }
+  ]
+}

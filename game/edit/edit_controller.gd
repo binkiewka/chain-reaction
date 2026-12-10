@@ -58,6 +58,19 @@ func can_redo() -> bool:
 	return not _redo_stack.is_empty()
 
 
+func clear_layout() -> void:
+	if not enabled or layout == null or layout.parts.is_empty():
+		return
+	_push_undo()
+	layout.parts.clear()
+	selected_id = ""
+	placing_type = ""
+	moving_id = ""
+	_commit()
+	selection_changed.emit({})
+	mode_changed.emit("", "")
+
+
 func remaining_count(part_type: String) -> int:
 	if level == null or layout == null:
 		return 0
@@ -314,6 +327,14 @@ func _on_pointer_button(pressed: bool, button_index: int, board_pos: Vector2) ->
 
 
 func _try_place_at(board_pos: Vector2) -> void:
+	if (
+		level != null
+		and level.level_id == "free_build"
+		and layout.parts.size() >= LayoutData.FREE_BUILD_MAX_PARTS
+	):
+		status_toast.emit("err_free_build_cap")
+		cancel_mode()
+		return
 	if remaining_count(placing_type) <= 0:
 		status_toast.emit("err_no_inventory")
 		cancel_mode()
@@ -329,6 +350,8 @@ func _try_place_at(board_pos: Vector2) -> void:
 		"rot": _default_rot_for_type(placing_type),
 		"flip": false,
 	}
+	if placing_type == "target_marble":
+		candidate["mark"] = str(level.goal.get("target_mark", "delivery_target"))
 	var err: String = Footprint.check_part(candidate, level, layout.parts)
 	if err != "":
 		_update_ghost_for_type(placing_type, board_pos)
@@ -403,6 +426,7 @@ func _update_ghost_for_type(part_type: String, board_pos: Vector2) -> void:
 	board_view.ghost_part = candidate
 	board_view.ghost_legal = err.is_empty()
 	board_view.ghost_reason_key = err
+	board_view.queue_redraw()
 
 
 func _update_ghost_for_existing(base_part: Dictionary, board_pos: Vector2) -> void:
@@ -416,6 +440,7 @@ func _update_ghost_for_existing(base_part: Dictionary, board_pos: Vector2) -> vo
 	board_view.ghost_part = candidate
 	board_view.ghost_legal = err.is_empty()
 	board_view.ghost_reason_key = err
+	board_view.queue_redraw()
 
 
 func _refresh_active_ghost() -> void:

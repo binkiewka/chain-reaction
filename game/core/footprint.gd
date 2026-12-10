@@ -11,7 +11,7 @@ static func get_part_shapes(part: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 
 	match ptype:
-		"marble", "steel_ball", "spool":
+		"marble", "target_marble", "steel_ball", "spool":
 			var def: Dictionary = PartDefs.get_def(ptype)
 			var r: float = maxf(1.0, float(def["radius"]) - INSET_PX)
 			var circle := CircleShape2D.new()
@@ -22,6 +22,22 @@ static func get_part_shapes(part: Dictionary) -> Array[Dictionary]:
 			var rect := RectangleShape2D.new()
 			rect.size = Vector2(
 				PartDefs.RAMP_LENGTH - INSET_PX * 2.0, PartDefs.RAMP_THICKNESS - INSET_PX * 2.0
+			)
+			out.append({"shape": rect, "xform": Transform2D(angle, pos)})
+		"domino", "motor_belt":
+			var def: Dictionary = PartDefs.get_def(ptype)
+			var size: Vector2 = def["size"]
+			var rect := RectangleShape2D.new()
+			rect.size = size - Vector2(INSET_PX * 2.0, INSET_PX * 2.0)
+			out.append(
+				{"shape": rect, "xform": Transform2D(deg_to_rad(float(part.get("rot", 0.0))), pos)}
+			)
+		"spring_pad":
+			var angle: float = deg_to_rad(float(part.get("rot", 0.0)))
+			var rect := RectangleShape2D.new()
+			rect.size = Vector2(
+				PartDefs.SPRING_PAD_WIDTH - INSET_PX * 2.0,
+				PartDefs.SPRING_PAD_HEIGHT - INSET_PX * 2.0
 			)
 			out.append({"shape": rect, "xform": Transform2D(angle, pos)})
 		"seesaw":
@@ -120,6 +136,12 @@ static func check_part(
 		if not level.build_rect.encloses(bb):
 			return "err_out_of_bounds"
 
+	# The marked parcel has a visible, level-authored loading cradle.
+	if str(part.get("type", "")) == "target_marble" and level.target_start_rect.size.x > 0.0:
+		var target_bounds: Rect2 = shape_bounding_rect(shapes[0])
+		if not level.target_start_rect.encloses(target_bounds):
+			return "err_target_start_zone"
+
 	# 2. Fixtures (no_build and solid fixtures)
 	for fix: Dictionary in level.fixtures:
 		var frect: Rect2 = level.get_fixture_rect(fix)
@@ -129,6 +151,21 @@ static func check_part(
 		fix_shape.size = frect.size
 		var fix_xform := Transform2D(0.0, frect.position + frect.size * 0.5)
 		var ftype: String = str(fix.get("type", ""))
+		if (
+			ftype == "receiver"
+			and ["marble", "target_marble", "steel_ball"].has(str(part.get("type", "")))
+		):
+			var receiver: Rect2 = level.get_fixture_rect(fix)
+			var radius: float = float(
+				PartDefs.get_def(str(part.get("type", ""))).get("radius", 0.0)
+			)
+			var inner := Rect2(
+				receiver.position + Vector2(9.0 + radius, radius),
+				Vector2(receiver.size.x - 18.0 - 2.0 * radius, receiver.size.y - 9.0 - 2.0 * radius)
+			)
+			var center := Vector2(float(part.get("x", 0.0)), float(part.get("y", 0.0)))
+			if inner.encloses(Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)):
+				continue
 		for entry: Dictionary in shapes:
 			var s: Shape2D = entry["shape"]
 			var xf: Transform2D = entry["xform"]

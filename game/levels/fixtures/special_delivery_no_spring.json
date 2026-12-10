@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "level_id": "special_delivery",
+  "level_version": 3,
+  "expect": {
+    "success": false
+  },
+  "note": "Component-removal near miss: both feed and transfer ramps remain, but with no spring the raised guard/cup route cannot be completed.",
+  "parts": [
+    {
+      "id": "p1",
+      "order": 1,
+      "type": "ramp",
+      "x": 440,
+      "y": 350,
+      "rot": 15,
+      "flip": false
+    },
+    {
+      "id": "p2",
+      "order": 2,
+      "type": "target_marble",
+      "mark": "delivery_target",
+      "x": 350,
+      "y": 250,
+      "rot": 0,
+      "flip": false
+    },
+    {
+      "id": "p3",
+      "order": 3,
+      "type": "ramp",
+      "x": 610,
+      "y": 430,
+      "rot": 15,
+      "flip": false
+    }
+  ]
+}
